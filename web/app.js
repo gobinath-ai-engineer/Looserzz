@@ -72,12 +72,15 @@ function render(){
  const e=match.mine||{};picks=[...(e.picks||[])];
  if(match.locked&&!match.mine){panel.innerHTML="";return}
  const heading='<div class="section-heading"><h2>Your XI</h2><p>'+(match.locked?"Entry locked":selectionRule)+'</p></div>';
- panel.innerHTML='<section>'+heading+'<fieldset '+(match.locked?"disabled":"")+' style="border:0;padding:0"><div class="grid">'+field("name","Display name","text",e.name||"")+field("phone","Mobile number","tel",e.phone||"")+'</div><div class="pick-meter"><span id="count" aria-live="polite"></span><progress id="pick-progress" max="11" aria-label="Players selected"></progress></div><div class="grid roster">'+teamNames().map((t,n)=>'<div><h3>'+esc(t)+'</h3>'+match.players.slice(n*11,n*11+11).map((p,j)=>{const i=n*11+j;return '<label class="player"><input type="checkbox" data-pick="'+i+'" '+(picks.includes(i)?"checked":"")+'> '+icon(p)+'<span>'+esc(p.name)+'</span><small>'+esc(p.role)+'</small></label>'}).join("")+'</div>').join("")+'</div><div class="grid leader-fields"><label>Captain · 2×<select id="cap"></select></label><label>Vice-captain · 1.5×<select id="vice"></select></label></div><button class="primary" id="join">'+(match.locked?"Locked":e.name?"Save changes":"Join contest")+'</button></fieldset></section>';
+ panel.innerHTML='<section>'+heading+'<fieldset '+(match.locked?"disabled":"")+' style="border:0;padding:0"><div class="grid">'+field("name","Display name","text",e.name||"")+field("phone","Mobile number","tel",e.phone||"")+'</div><div class="pick-meter"><span id="count" aria-live="polite"></span><progress id="pick-progress" max="11" aria-label="Players selected"></progress></div><div class="grid roster">'+teamNames().map((t,n)=>'<div><h3>'+esc(t)+'</h3>'+match.players.slice(n*11,n*11+11).map((p,j)=>{const i=n*11+j;return '<label class="player"><input type="checkbox" data-pick="'+i+'" '+(picks.includes(i)?"checked":"")+'> '+playerAvatar(p)+'<span>'+esc(p.name)+'</span>'+roleChip(p.role)+'</label>'}).join("")+'</div>').join("")+'</div><div class="grid leader-fields"><label>Captain · 2×<select id="cap"></select></label><label>Vice-captain · 1.5×<select id="vice"></select></label></div><button class="primary" id="join">'+(match.locked?"Locked":e.name?"Save changes":"Join contest")+'</button></fieldset></section>';
  $("count").closest(".pick-meter").insertAdjacentHTML("afterend",'<p id="role-counts" class="role-counts" aria-live="polite"></p>');
  function leaders(c,v){
   $("count").textContent=picks.length+" / 11 selected";
   $("pick-progress").value=picks.length;
-  $("role-counts").textContent=Object.entries(selectionRoles).map(([role,name])=>name+" "+picks.filter(i=>match.players[i].role===role).length).join(" · ");
+  $("role-counts").innerHTML=Object.entries(selectionRoles).map(([role,name])=>{
+   const count=picks.filter(i=>match.players[i].role===role).length;
+   return '<span class="role-chip role--'+role.toLowerCase()+'">'+roleIcon(role)+name+' <b>'+count+'</b></span>';
+  }).join("");
   for(const [id,val] of [["cap",c],["vice",v]]){
    $(id).innerHTML='<option value="">Choose player</option>'+picks.map(i=>'<option value="'+i+'">'+esc(match.players[i].name)+'</option>').join("");
    $(id).value=val??"";

@@ -1,5 +1,15 @@
-const roleIcons={BAT:"🏏",AR:"⭐",WK:"🧤",BOWL:"🔴"};
-function icon(p){return '<i aria-hidden="true">'+roleIcons[p.role]+'</i> '}
+function roleIcon(role){
+ return '<span class="role-icon role--'+esc(role.toLowerCase())+'" aria-hidden="true"></span>';
+}
+function roleChip(role){
+ return '<span class="role-chip role--'+esc(role.toLowerCase())+'">'+roleIcon(role)+esc(role)+'</span>';
+}
+function playerAvatar(player){
+ const parts=player.name.trim().split(/\s+/);
+ const initials=[parts[0],...(parts.length>1?[parts[parts.length-1]]:[])]
+  .map(part=>Array.from(part)[0]).join("").toUpperCase();
+ return '<span class="player-avatar role--'+esc(player.role.toLowerCase())+'" aria-hidden="true">'+esc(initials)+'</span>';
+}
 function playerTotal(i){return Object.values(match.points[i]).reduce((a,b)=>a+b,0)}
 function breakdown(i){
  const rows=Object.entries(match.points[i]).filter(([,v])=>v!==0);
@@ -190,7 +200,7 @@ function teamPoints(){
  return '<div class="team-points">'+teamNames().map((team,n)=>{
    const rows=match.players.slice(n*11,n*11+11).map((p,j)=>{
      const i=n*11+j;
-     return '<details class="player" id="pts'+i+'"><summary><span class="player-summary"><span>'+icon(p)+esc(p.name)+'</span><strong>'+playerTotal(i)+' pts</strong></span></summary>'+breakdown(i)+'</details>';
+     return '<details class="player" id="pts'+i+'"><summary><span class="player-summary"><span class="player-identity">'+playerAvatar(p)+'<span>'+esc(p.name)+'</span></span><span class="player-score">'+roleChip(p.role)+'<strong>'+playerTotal(i)+' pts</strong></span></span></summary>'+breakdown(i)+'</details>';
    }).join("");
    return '<details class="team-accordion" id="points-side'+n+'"><summary>'+esc(team)+'</summary>'+rows+'</details>';
  }).join("")+'</div>';
@@ -201,9 +211,9 @@ function lineup(row){
      const badge=i===row.cap?"C":i===row.vice?"VC":"";
      const factor=badge==="C"?2:badge==="VC"?1.5:1;
      const player=match.players[i];
-     return '<div class="tile">'+icon(player)+'<b>'+esc(player.name)+'</b><small>'+esc(teamNames()[Math.floor(i/11)])+'</small><em>'+playerTotal(i)*factor+' pts</em>'+(badge?'<mark>'+badge+' · '+factor+'×</mark>':'')+'</div>';
+     return '<div class="tile">'+playerAvatar(player)+'<b>'+esc(player.name)+'</b><small>'+esc(teamNames()[Math.floor(i/11)])+'</small><em>'+playerTotal(i)*factor+' pts</em>'+(badge?'<mark>'+badge+' · '+factor+'×</mark>':'')+'</div>';
    }).join("");
-   return tiles?'<h4>'+title+'</h4><div class="band">'+tiles+'</div>':"";
+   return tiles?'<h4>'+roleIcon(role)+title+'</h4><div class="band">'+tiles+'</div>':"";
  }).join("");
  return '<div class="lineup">'+bands+'</div>';
 }
